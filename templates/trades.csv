@@ -1,0 +1,4 @@
+﻿name,currency,day,action,quantity,price,fee,notes
+股票A,CNY,2025-01-01,买入,100,10,0,第一笔
+股票A,CNY,2025-03-01,买入,300,12,0,第二笔
+股票A,CNY,2026-01-01,更新市价,,15,,每股市价

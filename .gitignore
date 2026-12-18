@@ -1,1 +1,7 @@
-
+__pycache__/
+*.py[cod]
+finance.db
+finance.db-*
+.mysql.local.cnf
+backups/
+.DS_Store

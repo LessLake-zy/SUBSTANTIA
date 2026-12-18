@@ -1,0 +1,7 @@
+nicegui
+sqlalchemy
+pydantic
+pandas
+plotly
+openpyxl
+pymysql
