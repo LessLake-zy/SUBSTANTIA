@@ -7,6 +7,9 @@ async function exercise(page) {
   assert(process.env.LEDGER_TEST_TOKEN);
   const identity = await page.request.get(base + '/test-instance');
   assert.equal(await identity.json(), process.env.LEDGER_TEST_TOKEN);
+  if (process.env.LEDGER_MARKET_ONLY) return require('./market.cjs')(page,base);
+  if (process.env.LEDGER_INVEST_ONLY) return require('./investing.cjs')(page,base);
+  if (process.env.LEDGER_BUDGET_ONLY) return require('./budget.cjs')(page, base);
   if (process.env.LEDGER_REPORTS_ONLY) return require('./live_reports.cjs')(page, base);
   const text = value => page.getByText(value, {exact: true});
   const click = value => text(value).click();
@@ -22,7 +25,7 @@ async function exercise(page) {
 
   async function go(route) {
     await page.goto(base + '/' + route);
-    await page.locator('.ag-root').first().waitFor();
+    await page.locator(route==='investments'?'.holding-switch':'.ag-root').first().waitFor();
   }
 
   async function fill(fields) {
@@ -173,7 +176,7 @@ async function exercise(page) {
   console.log('Transactions, validation, selection, persistence, delete and cancel passed');
 
   for (const [route, label, fields] of [
-    ['investments', '投资估值', {name:'组合一', category:'基金', cost:'4000', value:'4560'}],
+    ['investments/legacy', '投资估值', {name:'组合一', category:'基金', cost:'4000', value:'4560'}],
     ['fixed', '固定资产', {name:'相机', category:'摄影', price:'5000', life:'5'}],
     ['settings', '分类', {name:'A-咖啡'}],
   ]) {
@@ -209,19 +212,30 @@ async function exercise(page) {
   for (const [day, quantity, price] of [['2025-01-01','100','10'], ['2025-03-01','300','12'],
                                        ['2026-01-01',null,'15']]) {
     await click('新增投资交易');
+    // Keep these lots in the CSV template's 默认账户 for the same-account valuation test below.
+    const platform = dialog.locator('.entry-field').filter({hasText:'交易平台'}).locator('.q-select');
+    await platform.getByText('支付宝',{exact:true}).waitFor();
+    await platform.click();
+    await page.locator('.q-item').getByText('其他',{exact:true}).click();
+    await dialog.getByText('默认账户',{exact:true}).waitFor();
     if (quantity) await fill({quantity});
-    else await category('更新市价');
+    else {
+      await dialog.locator('.entry-field').filter({hasText:'交易类型'}).locator('.q-select').click();
+      await page.locator('.q-item').getByText('更新市价',{exact:true}).click();
+    }
     await fill({day, name:'股票A', price});
     await close('保存');
   }
   await wait('35.52%');
-  await click('持仓收益');
+  await click('资产分析');
   await page.locator('.stat-number').getByText('6,000.00').waitFor();
   await page.locator('.stat-number').getByText('30.43%').waitFor();
   await page.locator('.stat-number').getByText('35.52%').waitFor();
-  await wait('400');
+  await page.locator('.performance-book .ag-cell[col-id=value]').getByText('6,000.00').waitFor();
+  await go('investments/trades');
   await wait('-3,600.00');
   await wait('-1,000.00');
+  await go('investments/analysis');
   await capture('investment-report');
   await go('');
   await page.locator('.stat-number').getByText('6,000.00').waitFor();
@@ -237,8 +251,8 @@ async function exercise(page) {
   console.log('Investment trades, ROI, XIRR and dashboard passed');
 
   for (const [route, expected] of [
-    ['investments', '宽基基金'], ['transactions', '午餐'], ['fixed','笔记本电脑'], ['settings','宠物用品'],
-    ['investments/trades', '19,200.00']
+    ['investments/legacy', '宽基基金'], ['transactions', '午餐'], ['fixed','笔记本电脑'], ['settings','宠物用品'],
+    ['investments/trades', '22,500.00']
   ]) {
     await go(route);
     await click('数据工具');
@@ -267,7 +281,7 @@ async function exercise(page) {
   await go('settings/analysis');
   await wait('分类使用情况 · 全部时间');
   await go('investments/analysis');
-  await page.locator('.stat-select').last().click();
+  await page.locator('.inv-filters .stat-select').nth(1).click();
   await page.locator('.q-item').getByText('股票A',{exact:true}).click();
   await page.locator('.stat-number').getByText('12,000.00').waitFor();
   await checkImports();
@@ -280,7 +294,7 @@ async function exercise(page) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
   }
   for (const [route, label] of [['transactions','收支记录'], ['fixed','固定资产'],
-                                ['settings','分类'], ['investments','投资估值'], ['investments/trades','投资交易']]) {
+                                ['settings','分类'], ['investments/legacy','投资估值'], ['investments/trades','投资交易']]) {
     await go(route);
     await click('新增' + label);
     await dialog.waitFor();

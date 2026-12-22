@@ -6,6 +6,7 @@ from nicegui import run, ui
 
 from .. import imports
 from ..db import DATABASE_ERRORS
+from ..investing.store import FIELDS as DEAL_FIELDS
 from ..records import FIELDS, Invalid
 from .dialogs import TITLES, modal
 
@@ -23,14 +24,18 @@ def _preview_grid(result):
         groups[f'错误 {len(errors)}'] = errors
     if duplicates:
         groups[f'跳过 {len(duplicates)}'] = duplicates
-    fields = FIELDS[result.request.table]
+    fields = FIELDS.get(result.request.table)
+    if result.request.table == 'inv_deals':
+        first = ('name', 'day', 'confirmed', 'nav_day', 'settled')
+        fields = (*first, *(k for k in DEAL_FIELDS if k not in first))
     columns = [
         dict(field='line', headerName='行号', width=59, pinned='left'),
         dict(field='status', headerName='结果', width=60, cellClass='import-status'),
         dict(field='detail', headerName='校验说明', width=224, wrapText=True,
              autoHeight=True, tooltipField='detail'),
         *[dict(field=k, headerName=imports.LABELS[k], flex=1, tooltipField=k,
-               minWidth=110 if k in imports.DATES else 90 if len(imports.LABELS[k]) >= 4 else 76)
+               minWidth=116 if k in imports.DATES or k in ('confirmed', 'nav_day', 'settled')
+               else 90 if len(imports.LABELS[k]) >= 4 else 76)
           for k in fields],
     ]
 
@@ -244,6 +249,9 @@ def upload_dialog(table, done):
             mode = ui.toggle({imports.APPEND: '批量导入', imports.REPLACE: '全量导入'},
                              value=imports.APPEND, on_change=inspect_file).props('unelevated').classes('entry-kind')
             hint = ui.label('保留原记录，自动跳过文件内及账本中各列均相同的记录。').classes('entry-hint')
+        if table == 'inv_deals':
+            ui.label('支持补录历史交易，例如 2024/3/5 或 2024-03-05。预览统一显示为年-月-日，'
+                     '未来确认的交易到确认日才计入持仓。').classes('entry-hint')
         picker = ui.upload(label='选择 CSV 文件', auto_upload=True, on_upload=uploaded,
                            max_file_size=imports.MAX_BYTES, on_rejected=rejected,
                            on_begin_upload=invalidate).props('accept=.csv hide-upload-btn no-thumbnails flat bordered').classes('w-full')

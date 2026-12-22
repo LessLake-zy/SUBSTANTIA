@@ -25,11 +25,8 @@ class ReportPeriod:
             anchor = stats.month_start(months[-1]) if months else date.today()
             with ui.element('div').classes('period-bar'):
                 if analysis:
-                    options = ['全部时间', '本月', '上月', '近3个月', '近6个月', '近12个月', *self._years]
-                    if self.value not in options:
-                        options.append(self.value)
-                    ui.select(options, value=self.value, label='统计期间',
-                              on_change=lambda e: self.select(e.value)).props(
+                    self._presets = ui.select(self._options(), value=self.value, label='统计期间',
+                                              on_change=lambda e: self.select(e.value)).props(
                         'outlined dense').classes('stat-select period-presets')
                 with ui.element('div').classes('month-step'):
                     ui.button(icon='chevron_left', on_click=lambda: self.select(stats.shift_month(anchor, -1))).props(
@@ -69,11 +66,19 @@ class ReportPeriod:
         months = self.months
         return stats.as_of(months[-1], date.today()) if months else None
 
+    def _options(self):
+        options = ['全部时间', '本月', '上月', '近3个月', '近6个月', '近12个月', *self._years]
+        if self.value not in options:
+            options.append(self.value)
+        return options
+
     def update_years(self, rows):
         years = sorted({r['day'][:4] + '年' for r in rows} | {f'{date.today().year}年'}, reverse=True)
         if self._years != years:
             self._years = years
-            self._controls.refresh()
+            # Keep the dropdown mounted if the first data load or a new import
+            # adds available years while the user is opening the menu.
+            self._presets.set_options(self._options(), value=self.value)
 
     def select(self, value):
         if self.value == value:

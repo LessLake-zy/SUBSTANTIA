@@ -47,3 +47,9 @@ def create_tables(connection):
         for statement in SCHEMA.read_text(encoding='utf-8').split(';'):
             if statement.strip():
                 cursor.execute(statement)
+    create_budget_table(connection)
+
+
+def create_budget_table(connection):
+    with connection.cursor() as cursor:
+        cursor.execute(SCHEMA.with_name('budget.mysql.sql').read_text(encoding='utf-8'))

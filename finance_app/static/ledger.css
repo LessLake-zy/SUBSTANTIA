@@ -179,3 +179,90 @@
  .import-fix .q-select {min-width:165px}
  .import-body .q-checkbox {font-size:13px}
 }
+
+/* Budget and forecast comparison */
+.budget-tools .q-field,.budget-month {background:white;border-radius:8px}
+.budget-tools .q-btn {min-height:38px;font-size:13px}
+.budget-code {width:106px}
+.budget-version {width:300px;max-width:100%}
+.budget-month {width:128px}
+.budget-charts {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.budget-grid .ag-root-wrapper {--ag-cell-horizontal-padding:11px;--ag-font-size:13px}
+.budget-grid .ag-cell {font-variant-numeric:tabular-nums}
+.budget-grid .over-budget {color:#ac402e;font-weight:600}
+.budget-grid .under-budget {color:#24674c}
+.budget-months .ag-row {cursor:pointer}
+.budget-months .ag-cell[col-id=budget] {font-weight:600;color:#24523e}
+.budget-method {border:1px solid #e1e9e4;border-radius:11px;background:white;color:#496054;font-size:13px}
+.budget-method .q-expansion-item__content {padding:5px 20px 18px;line-height:1.8}
+@media(max-width:1050px) {
+ .budget-charts {grid-template-columns:minmax(0,1fr)}
+ .budget-version {flex:1;min-width:185px}
+ .budget-tools .q-space {flex-basis:100%!important}
+}
+
+/* Investment book */
+.inv-filters {gap:10px}
+.inv-filters .stat-select {width:150px;min-width:116px;max-width:100%}
+.inv-filters .q-field__control,.inv-filters .q-select__selection {max-width:100%;overflow:hidden}
+.inv-period {display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;width:100%;margin-top:-8px;padding:0 4px}
+.inv-period .inv-val {font-size:15px;color:#294939;font-weight:600;font-variant-numeric:tabular-nums}
+.inv-rate {border-radius:5px;background:#e9f1ed;font-size:12px;color:#325f4c;padding:3px 7px}
+.inv-warning {font-size:12px;color:#845c2e;background:#fff7e9;border-radius:8px;padding:10px 14px;width:100%}
+.trade-hint {padding:11px 14px;border-radius:8px;background:#edf5f1;color:#32664e;font-size:13px}
+.q-dialog__inner>.entry-card.q-card:has(.deal-form){width:720px}
+.q-dialog__inner>.entry-card.q-card:has(.invest-detail){width:1040px}
+.entry-body.invest-detail{display:flex;flex-direction:column;flex-wrap:nowrap;min-width:0;width:100%}
+.entry-body.invest-detail>*{flex-shrink:0}
+.holding-book .inv-action:hover {background:#eef6f2}
+.holding-book .ag-cell,.ledger-grid .ag-cell {font-size:13px}
+@media(max-width:720px){
+ .inv-filters .stat-select {width:calc(50% - 6px)}
+ .inv-period{gap:8px}
+ .inv-period>.q-space{display:none}
+ .inv-period>.muted:last-child{width:100%}
+}
+.inv-actions {display:flex;align-items:center;height:100%;gap:12px}
+.inv-actions button {font:inherit;color:#276447;background:transparent;border:0;padding:0;cursor:pointer;font-weight:550}
+.inv-actions button:hover {text-decoration:underline}
+.deal-form .entry-hint:empty {display:none}
+.entry-body.deal-form {row-gap:12px}
+.deal-form .entry-section {padding-top:10px}
+.deal-form .entry-section:first-child {border-top:0;padding-top:0;margin-top:0}
+
+/* Portfolio views */
+.holding-tiles {display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.holding-tile {display:flex;flex-direction:column;min-width:0;padding:19px 18px 0;background:#fff;border:1px solid #e0e9e4;border-radius:15px;box-shadow:0 2px 6px #1e433607;color:#203c32}
+.holding-tile header {display:flex;gap:8px;align-items:center;justify-content:space-between}
+.holding-name,.holding-context,.holding-tag {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.holding-name {font-weight:650;font-size:16px;min-width:0}
+.holding-tag {max-width:45%;flex:none;background:#edf5f0;color:#377059;font-size:11px;padding:3px 7px;border-radius:6px}
+.holding-caption {color:#728379;font-size:12px;line-height:1.5}
+.holding-context {margin-top:4px}
+.holding-primary {margin:18px 0 14px}
+.holding-balance,.holding-number {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.holding-balance {font-size:clamp(22px,1.95vw,28px);font-weight:600;letter-spacing:-.5px}
+.holding-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 8px}
+.holding-number {font-size:15px;font-weight:560;margin-top:2px}
+.holding-number.gain {color:#24714f}
+.holding-number.loss {color:#b04c38}
+.holding-date {font-size:11px;margin:15px 0 12px;overflow-wrap:anywhere}
+.holding-tile footer {margin-top:auto;display:flex;align-items:center;justify-content:space-around;gap:2px;padding:7px 0;border-top:1px solid #edf1ee}
+.holding-tile footer .q-btn {font-size:13px;min-height:33px;padding:3px 6px}
+.holding-switch {border-radius:8px;background:#f1f5f2}
+.holding-switch .q-btn {min-height:31px;padding:5px 13px}
+.holding-book .quote-warn .ag-cell {background:#fff2be}
+.holding-book .quote-late .ag-cell {background:#ffdfda}
+.holding-book .ag-root-wrapper {--ag-cell-horizontal-padding:11px}
+.quote-key {display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#59695f}
+.quote-key:before {content:"";width:12px;height:12px;border-radius:3px;background:#fff2be;border:1px solid #edd179}
+.quote-key.late:before {background:#ffdfda;border-color:#efae9f}
+.performance-link {font:inherit;font-weight:600;border:0;background:none;color:#246749;cursor:pointer;text-align:left;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;vertical-align:middle}
+.performance-link:hover {text-decoration:underline}
+@media(max-width:1050px){.holding-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.holding-tiles{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+.valuation-book .ag-root-wrapper {--ag-cell-horizontal-padding:8px}
+:is(.holding-book,.performance-book) :is(.return-positive,.return-negative,.return-flat) {text-align:right;font-variant-numeric:tabular-nums}
+:is(.holding-book,.performance-book) .return-positive {color:#23734e}
+:is(.holding-book,.performance-book) .return-negative {color:#ae4234}

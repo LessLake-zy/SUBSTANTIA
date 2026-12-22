@@ -10,7 +10,8 @@ from .dialogs import TITLES, confirm_delete, editor
 from .import_dialog import upload_dialog
 
 TEMPLATES = Path(__file__).resolve().parents[2] / 'templates'
-MONEY = {'amount', 'target', 'residual', 'cost', 'value', 'invested', 'profit', 'realized',
+MONEY = {'fees', 'buys', 'sales', 'dividends', 'amount', 'target', 'residual', 'cost', 'value', 'invested', 'profit', 'realized',
+         'budget', 'regular', 'replacement_cost', 'actual', 'difference',
          'floating', 'income', 'expense', 'balance', 'fee', 'book', 'reserve', 'gap', 'net'}
 LABELS = {
     'page': '第', 'of': '/', 'to': '–', 'more': '更多', 'pageSizeSelectorLabel': '每页',
@@ -28,12 +29,12 @@ def aggrid(records, columns, selectable=False):
         col = {'headerName': label, 'field': key, 'minWidth': 116 if key in MONEY else 102}
         if key in MONEY:
             col.update({'type': 'numericColumn', ':valueFormatter':
-                        'p => p.value == null ? "" : p.value.toLocaleString("zh-CN", '
+                        'p => p.value == null ? "—" : p.value.toLocaleString("zh-CN", '
                         '{minimumFractionDigits: 2, maximumFractionDigits: 2})'})
         elif key in ('units', 'price', 'average', 'quantity'):
             col.update({'type': 'numericColumn', 'minWidth': 122, ':valueFormatter':
                         'p => p.value == null ? "—" : Number(p.value).toLocaleString("zh-CN", {maximumFractionDigits:6})'})
-        elif key in ('roi', 'annual', 'ytd', 'rate', 'share'):
+        elif key in ('roi', 'annual', 'ytd', 'rate', 'share', 'deviation', 'actual_share'):
             col.update({'type': 'numericColumn', 'minWidth': 136, ':valueFormatter':
                         'p => p.value == null ? "—" : (p.value*100).toFixed(2)+"%"'})
         elif key in ('day', 'updated', 'purchased', 'replacement'):

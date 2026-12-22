@@ -89,13 +89,13 @@ module.exports = async function checkReports(page, base) {
 
   const positions = await open('investments/analysis','.stat-select');
   const trades = await open('investments/trades','.ledger-grid');
-  const valuation = await open('investments','.ledger-grid');
+  const valuation = await open('investments/valuations','.ledger-grid');
   const values = 'name,category,currency,cost,value,updated,notes\n';
-  await importFile('investments',values + 'B,基金,CNY,100,120,2021-01-01,');
+  await importFile('investments/legacy',values + 'B,基金,CNY,100,120,2021-01-01,');
   for (const tab of [page, positions, trades, valuation]) await metric(tab,'持仓市值','120.00');
   await metric(home,'投资市值','120.00');
-  await select(positions,1,'B');
-  await importFile('investments', values + 'A,基金,CNY,200,210,2021-01-01,');
+  await select(positions,2,'B');
+  await importFile('investments/legacy', values + 'A,基金,CNY,200,210,2021-01-01,');
   await metric(positions,'持仓市值','120.00');
   await metric(trades,'持仓市值','330.00');
   const deals = 'name,currency,day,action,quantity,price,fee,notes\n';

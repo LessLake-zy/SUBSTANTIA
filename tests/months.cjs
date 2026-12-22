@@ -105,7 +105,7 @@ module.exports = async ({page, home, cash, categories, fixed, positions, trades,
       await row.locator('[col-id="'+field+'"]').filter({hasText:text}).waitFor();
     }
   };
-  await importFile('investments','name,category,currency,cost,value,updated,notes\n'+
+  await importFile('investments/legacy','name,category,currency,cost,value,updated,notes\n'+
     '基金A,基金,CNY,10000,12000,2024-12-31,\n基金A,基金,CNY,10000,13200,2025-01-31,\n'+
     '基金A,基金,CNY,10000,12345,2025-02-28,\n基金A,基金,USD,500,505,2025-01-31,');
   await choose(home,2025,1);

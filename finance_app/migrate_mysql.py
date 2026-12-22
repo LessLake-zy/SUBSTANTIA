@@ -5,6 +5,7 @@ from decimal import Decimal
 import sqlite3
 
 from . import db, mysql_store
+from .investing.schema import TABLES as INVEST_TABLES
 from .records import FIELDS, _check_history
 
 
@@ -103,11 +104,13 @@ def migrate():
         with mysql_store.connect(name) as connection, connection.cursor() as cursor:
             cursor.execute('SHOW TABLES')
             found = {row[0] for row in cursor.fetchall()}
-            if found and found != set(mysql_store.TABLES):
+            if found and found - {'budget_plans'} - INVEST_TABLES.keys() != set(mysql_store.TABLES):
                 raise RuntimeError('FM 已有不同结构的表，已停止')
             if not found:
                 mysql_store.create_tables(connection)
             transfer(connection, rows)
+            if found and 'budget_plans' not in found:
+                mysql_store.create_budget_table(connection)
         with mysql_store.connect(name) as independent:
             verify(independent, rows)
         print('Verified', name, {t: len(r) for t, r in rows.items()})

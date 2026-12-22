@@ -18,7 +18,7 @@ MAX_BYTES = 5_000_000
 APPEND, REPLACE = 'append', 'replace'
 NUMBERS = {'amount', 'cost', 'value', 'price', 'life', 'residual', 'target', 'quantity', 'fee'}
 DATES = {'day', 'updated', 'purchased', 'replacement'}
-LABELS = dict(kind='收支类型', day='交易日期', amount='金额', currency='币种', category='分类',
+LABELS = dict(code='证券代码',feed='行情源',state='状态',confirmed='确认日',nav_day='净值日',settled='交割日',kind='收支类型', day='交易日期', amount='金额', currency='币种', category='分类',
               account='账户', description='描述', necessary='必要支出', name='名称', action='交易类型',
               quantity='数量', price='价格', fee='费用', notes='备注', cost='持仓成本', value='市值',
               updated='估值日期', purchased='购买日期', life='使用年限', residual='残值',
@@ -162,6 +162,9 @@ def _history(preview, old):
 
 
 def _inspect(conn, request):
+    if request.table=='inv_deals':
+        from .investing.exchange import inspect
+        return inspect(conn,request)
     table = request.table
     if table not in FIELDS or request.mode not in (APPEND, REPLACE):
         raise Invalid(None, '导入模块或导入模式无效')
@@ -174,7 +177,7 @@ def _inspect(conn, request):
     used = []
     full = request.mode == REPLACE
     if table == 'tx':
-        for kind, name in conn.execute('SELECT kind, name FROM categories ORDER BY kind, name'):
+        for kind, name in conn.execute(records.ACTIVE_CATEGORIES+' ORDER BY kind,name'):
             categories[kind].append(name)
     if table == 'categories' and full:
         used = [(kind, name) for kind, name in conn.execute(
@@ -242,6 +245,9 @@ def _backup(table, old):
 
 
 def _apply(conn, request, expected=None):
+    if request.table=='inv_deals':
+        from .investing.exchange import apply
+        return apply(conn,request,expected)
     result, old = _inspect(conn, request)
     if expected is not None and result.revision != expected:
         raise Invalid(None, '预览后账本或分类已变化，请重新校验并确认')
@@ -256,6 +262,7 @@ def _apply(conn, request, expected=None):
             keep = {_key(table, r.values) for r in result.rows}
             for data in old:
                 if _key(table, data) not in keep:
+                    records._category_change(conn,data)
                     conn.execute(f'DELETE FROM categories WHERE {conn.pk}=?', (data['id'],))
         else:
             conn.execute(f'DELETE FROM {table}')
@@ -267,6 +274,8 @@ def _apply(conn, request, expected=None):
             records._write(conn, table, row.values)
         except Invalid as exc:
             raise Invalid(None, f'第 {row.line} 行 · {exc}') from exc
+    from .investing.market import log
+    log(conn,0,'数据导入',f'{table} · {len(accepted)} 条 · '+('全量' if full else '批量'))
     return len(accepted)
 
 

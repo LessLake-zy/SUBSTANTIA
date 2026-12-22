@@ -25,9 +25,18 @@ class Invalid(ValueError):
         super().__init__(message)
 
 
+ACTIVE_CATEGORIES = ('SELECT kind,name FROM categories c WHERE NOT EXISTS '
+                     '(SELECT 1 FROM category_disabled d WHERE d.kind=c.kind AND d.name=c.name)')
+
+
 def records(table):
     order = ORDER[table]
     with session() as db:
+        if table=='categories':
+            return db.rows(table, f"SELECT c.{db.pk} AS id,c.kind,c.name, "
+                           "CASE WHEN d.name IS NULL THEN '启用' ELSE '停用' END AS enabled "
+                           "FROM categories c LEFT JOIN category_disabled d ON c.kind=d.kind AND c.name=d.name "
+                           "ORDER BY c.kind,c.name")
         return db.rows(table, f'SELECT {db.pk} AS id, {", ".join(FIELDS[table])} '
                               f'FROM {table} ORDER BY {order}, id DESC')
 
@@ -121,6 +130,7 @@ def _current(db, table, original):
 
 def _category_change(db, old, new=None):
     pair = old['kind'], old['name']
+    db.execute('DELETE FROM category_disabled WHERE kind=? AND name=?',pair)
     if db.execute('SELECT 1 FROM tx WHERE kind=? AND category=? LIMIT 1', pair).fetchone():
         if not new or new['kind'] != old['kind']:
             raise Invalid(None, f'“{old["name"]}”已有收支记录，请先调整关联记录再删除或更改类型')
@@ -135,6 +145,9 @@ def _write(db, table, data, original=None):
         pair = (data['kind'], data['category'])
         if not db.execute('SELECT 1 FROM categories WHERE kind=? AND name=?', pair).fetchone():
             raise Invalid('category', '该收支分类不存在，请先在分类设置中添加')
+        if (not original or (original['kind'],original['category'])!=pair) and db.execute(
+            'SELECT 1 FROM category_disabled WHERE kind=? AND name=?',pair).fetchone():
+            raise Invalid('category','该分类已停用，请重新选择')
     if original is not None:
         _current(db, table, original)
         if table == 'categories':
@@ -184,6 +197,8 @@ def save(table, values, original=None):
     data = validate(table, values)
     with session(write=True) as db:
         _write(db, table, data, original)
+        if table=='categories' and values.get('enabled',(original or {}).get('enabled','启用')) in (False,'停用'):
+            db.execute('INSERT INTO category_disabled(kind,name) VALUES(?,?)',(data['kind'],data['name']))
         if table == 'trades':
             _check_history(db, {(r['name'], r['currency']) for r in (data, original) if r})
 

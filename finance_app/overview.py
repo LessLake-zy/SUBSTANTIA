@@ -9,14 +9,16 @@ from .components.holdings import holdings_panel
 from .components.period import ReportPeriod
 from .components.reports import breakdown, currency_select, metrics, money, percent, section, trend
 from .layout import shell
-from .portfolio import dashboard_positions, ZERO
+from .investing.engine import dashboard_positions
+from .investing.forms import auto_prices
+from .portfolio import ZERO
 from .records import records
 from .statistics import cash_report, month_start, months_for
 
 
 def dashboard():
     with shell('财务总览', '总览'):
-        live_report({'tx', 'categories', 'trades', 'investments'}, _dashboard, ReportPeriod(ranges=True))
+        live_report({'tx', 'categories', 'inv_deals', 'investments'}, _dashboard, ReportPeriod(ranges=True))
 
 
 def _dashboard(filters, period):
@@ -24,6 +26,7 @@ def _dashboard(filters, period):
     months = period.months
     cutoff = period.cutoff
     assets = dashboard_positions(cutoff)
+    auto_prices(assets, cutoff)
     window = months if len(months) > 1 else months_for('近12个月', month_start(months[-1]))
     scope = period.value if period.value in ('上月', '本月') else '所选期间'
 
@@ -60,5 +63,6 @@ def _dashboard(filters, period):
         codes = {r['currency'] for r in rows + assets}
         currency = currency_select(codes, report.refresh, filters.get('currency'))
         cash_link = ui.link('收支分析').classes('report-shortcut')
-        investment_link = ui.link('持仓收益').classes('report-shortcut')
+        ui.link('查看预算', '/budget').classes('report-shortcut')
+        investment_link = ui.link('资产分析').classes('report-shortcut')
     report()

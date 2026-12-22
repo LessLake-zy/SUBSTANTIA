@@ -34,7 +34,8 @@ def shell(title,active):
     with ui.left_drawer(value=False).classes('bg-white').props('width=238 show-if-above') as drawer:
         ui.label('木账').classes('text-h5 text-weight-bold q-pa-md').style('letter-spacing:1px;color:#356b56')
         ui.label('PERSONAL FINANCE').classes('text-caption text-grey q-px-md q-pb-sm')
-        for label,path in [('总览','/'),('收支记录','/transactions'),('投资资产','/investments'),('固定资产','/fixed'),('分类设置','/settings')]:
+        for label,path in [('总览','/'),('收支记录','/transactions'),('预算预测','/budget'),
+                           ('投资资产','/investments'),('固定资产','/fixed'),('系统设置','/settings')]:
             ui.button(label,on_click=lambda p=path:ui.navigate.to(p)).props('flat').classes(('text-primary' if active==label else 'text-grey-8')+' w-full justify-start')
         ui.space()
         ui.label(storage_label()).classes('text-caption text-grey q-pa-md')

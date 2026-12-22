@@ -5,3 +5,5 @@ pandas
 plotly
 openpyxl
 pymysql
+
+akshare==1.20.88

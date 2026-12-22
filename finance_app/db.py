@@ -81,11 +81,18 @@ def connect():
     return conn
 
 def init_db():
+    from .investing.schema import upgrade
+    _init_ledger()
+    upgrade()
+
+
+def _init_ledger():
     if MYSQL_DATABASE is not None:
         from .records import FIELDS
         with session() as db:
             for table, fields in FIELDS.items():
                 db.execute(f'SELECT id, {", ".join(fields)} FROM {table} LIMIT 0')
+            db.execute('SELECT id, currency, start_month, created_at, fingerprint, payload FROM budget_plans LIMIT 0')
         return
     with closing(connect()) as db, db:
         new_categories = not db.execute(
@@ -102,6 +109,11 @@ def init_db():
         CREATE TABLE IF NOT EXISTS investments(id INTEGER PRIMARY KEY,name TEXT NOT NULL,category TEXT NOT NULL,currency TEXT NOT NULL,cost REAL NOT NULL,value REAL NOT NULL,updated TEXT NOT NULL,notes TEXT);
         CREATE TABLE IF NOT EXISTS fixed(id INTEGER PRIMARY KEY,name TEXT NOT NULL,category TEXT NOT NULL,purchased TEXT NOT NULL,price REAL NOT NULL,life REAL NOT NULL,residual REAL NOT NULL,replacement TEXT,target REAL,status TEXT NOT NULL DEFAULT '使用中');
         CREATE TABLE IF NOT EXISTS categories(kind TEXT NOT NULL,name TEXT NOT NULL,PRIMARY KEY(kind,name));
+        CREATE TABLE IF NOT EXISTS budget_plans(
+            id INTEGER PRIMARY KEY, currency TEXT NOT NULL, start_month TEXT NOT NULL,
+            created_at TEXT NOT NULL, fingerprint TEXT NOT NULL, payload TEXT NOT NULL,
+            UNIQUE(currency, start_month, fingerprint)
+        );
         """)
         if not new_categories:
             return
